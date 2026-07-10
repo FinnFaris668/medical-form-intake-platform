@@ -1,0 +1,40 @@
+<div class="shell">
+  <header>
+    <div>
+      <p class="brand">FormIntake</p>
+      <h1>Medical form intake</h1>
+      <p class="lede">Extract outreach clinic forms with Azure AI adapters and settle processing fees in Stripe test mode.</p>
+    </div>
+    <p class="status" [attr.data-on]="apiOnline()">{{ apiOnline() === true ? 'API connected' : apiOnline() === false ? 'API offline' : 'Checking…' }}</p>
+  </header>
+  @if (error()) { <div class="alert">{{ error() }}</div> }
+  <main class="grid">
+    <section class="panel">
+      <h2>Process form</h2>
+      <label>Form type
+        <select [(ngModel)]="formType">
+          <option>Form_A</option><option>Form_B</option><option>Form_C</option><option>Form_D</option><option>Form_E</option>
+        </select>
+      </label>
+      <label>File name <input [(ngModel)]="fileName" /></label>
+      <label>Payload / OCR text <textarea rows="5" [(ngModel)]="payload"></textarea></label>
+      <button class="btn" (click)="process()" [disabled]="busy()">Extract fields</button>
+    </section>
+    <section class="panel grow">
+      <h2>Extraction</h2>
+      @if (!job) { <p class="empty">Run an extraction to see structured fields.</p> }
+      @else {
+        <p class="meta">{{ job.formType }} · {{ job.provider }} · {{ (job.confidence * 100) | number:'1.0-0' }}% · pay {{ job.paymentStatus }}</p>
+        <dl>
+          @for (f of fieldEntries(job); track f[0]) { <div><dt>{{ f[0] }}</dt><dd>{{ f[1] }}</dd></div> }
+        </dl>
+        <div class="row">
+          <button class="btn" (click)="charge()" [disabled]="busy()">Charge $15 processing</button>
+          <button class="btn ghost" (click)="confirm()" [disabled]="busy()">Confirm payment</button>
+        </div>
+      }
+      <h3>Recent jobs</h3>
+      <ul class="jobs">@for (j of jobs; track j.id) { <li>{{ j.fileName }} · {{ j.formType }} · {{ j.paymentStatus }}</li> }</ul>
+    </section>
+  </main>
+</div>
